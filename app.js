@@ -21,6 +21,15 @@ function ytId(l) {
   return m ? m[1] : null;
 }
 
+function thumbUrl(lvl) {
+  const raw = String(lvl.thumbnail || '').trim();
+  if (raw && /^(?:https?:\/\/|\/|\.\/|\.\.\/)?[^?#\s]+\.(?:png|jpe?g|webp|gif)(?:[?#].*)?$/i.test(raw)) {
+    return esc(raw);
+  }
+  const id = ytId(lvl.video);
+  return id ? `https://img.youtube.com/vi/${esc(id)}/mqdefault.jpg` : '';
+}
+
 function completions(lvl) {
   const out = [];
   if (real(lvl.verifier)) out.push({ name: lvl.verifier, role: 'Verifier', link: lvl.video, enjoyment: lvl.verifierEnjoyment });
@@ -54,7 +63,11 @@ function entries(kind) {
     return hits.map(l => {
       const s = section(l.rank), h = s && s !== last ? `<h2 class="section">${esc(s)}</h2>` : '';
       last = s;
-      return `${h}<a class="entry" data-key="${l.rank}" href="#/demon/${l.rank}"><span class="rank">${l.rank}</span><span class="txt"><b>${esc(l.name)}</b><small>${esc(l.creator)}</small></span></a>`;
+      const src = thumbUrl(l);
+      const thumb = src
+        ? `<img class="thumb" src="${src}" alt="" loading="lazy" onerror="this.remove()">`
+        : '';
+      return `${h}<a class="entry" data-key="${l.rank}" href="#/demon/${l.rank}"><span class="rank">${l.rank}</span>${thumb}<span class="txt"><b>${esc(l.name)}</b><small>${esc(l.creator)}</small></span></a>`;
     }).join('');
   }
   const hits = ranking().filter(p => p.name.toLowerCase().includes(q));
